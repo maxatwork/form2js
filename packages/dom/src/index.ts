@@ -288,16 +288,8 @@ function extractNodeValues(node: Node, options: ExtractOptions): Entry[] | typeo
 }
 
 function getFormValues(rootNode: Node, options: ExtractOptions): Entry[] {
-  const directResult = extractNodeValues(rootNode, options);
-  if (directResult === SKIP_NODE) {
-    return [];
-  }
-
-  if (directResult.length > 0) {
-    return directResult;
-  }
-
-  return getSubFormValues(rootNode, options);
+  const result = extractNodeValues(rootNode, options);
+  return result === SKIP_NODE ? [] : result;
 }
 
 export function extractPairs(rootNode: RootNodeInput, options: ExtractOptions = {}): Entry[] {

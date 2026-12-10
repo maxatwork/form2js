@@ -110,6 +110,23 @@ describe("extractPairs", () => {
     expect(result).toEqual([]);
   });
 
+  it("visits each node once when a root contains no extractable fields", () => {
+    const form = document.createElement("form");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "optional";
+    form.append(input);
+    const visited: Node[] = [];
+
+    expect(extractPairs(form, {
+      nodeCallback(node) {
+        visited.push(node);
+        return false;
+      }
+    })).toEqual([]);
+    expect(visited).toEqual([form, input]);
+  });
+
   it("returns empty pairs when the root cannot be resolved", () => {
     expect(extractPairs("missing-form")).toEqual([]);
   });
