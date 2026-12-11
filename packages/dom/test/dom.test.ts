@@ -82,6 +82,23 @@ describe("extractPairs", () => {
     ]);
   });
 
+  it("does not visit a root select's options when its selection is omitted", () => {
+    const select = document.createElement("select");
+    select.name = "selection";
+    select.innerHTML = '<option value="disabled" selected disabled>Disabled</option>';
+    const visited: Node[] = [];
+
+    const pairs = extractPairs(select, {
+      nodeCallback(node) {
+        visited.push(node);
+        return node === select ? false : { key: "unexpected", value: "disabled" };
+      }
+    });
+
+    expect(pairs).toEqual([]);
+    expect(visited).toEqual([select]);
+  });
+
   it("extracts nested form controls inside arbitrary container markup", () => {
     document.body.innerHTML = `
       <form id="testForm">

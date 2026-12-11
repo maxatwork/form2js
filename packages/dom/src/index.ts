@@ -174,8 +174,23 @@ function getFieldName(node: Node, useIdIfEmptyName: boolean): string {
 }
 
 function isDisabledOption(option: HTMLOptionElement): boolean {
-  const group = option.parentElement;
-  return option.disabled || (group !== null && nodeNameIs(group, "OPTGROUP") && isNodeDisabled(group));
+  if (option.disabled) {
+    return true;
+  }
+
+  for (let ancestor = option.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    switch (ancestor.nodeName.toUpperCase()) {
+      case "OPTGROUP":
+        return isNodeDisabled(ancestor);
+      case "SELECT":
+      case "HR":
+      case "DATALIST":
+      case "OPTION":
+        return false;
+    }
+  }
+
+  return false;
 }
 
 function getSelectedOptionValue(selectNode: HTMLSelectElement, getDisabled: boolean): string | string[] | null {
@@ -298,16 +313,8 @@ function extractNodeValues(node: Node, options: ExtractOptions): Entry[] | typeo
 }
 
 function getFormValues(rootNode: Node, options: ExtractOptions): Entry[] {
-  const directResult = extractNodeValues(rootNode, options);
-  if (directResult === SKIP_NODE) {
-    return [];
-  }
-
-  if (directResult.length > 0) {
-    return directResult;
-  }
-
-  return getSubFormValues(rootNode, options);
+  const result = extractNodeValues(rootNode, options);
+  return result === SKIP_NODE ? [] : result;
 }
 
 export function extractPairs(rootNode: RootNodeInput, options: ExtractOptions = {}): Entry[] {
