@@ -25,6 +25,40 @@ describe("extractPairs", () => {
     expect(result).toContainEqual({ key: "person.colors", value: ["red", "green"] });
   });
 
+  it("omits disabled selected options unless requested", () => {
+    document.body.innerHTML = `
+      <form id="testForm">
+        <select name="single">
+          <option value="available">Available</option>
+          <option value="blocked" selected disabled>Blocked</option>
+        </select>
+        <select name="grouped">
+          <optgroup label="Disabled group" disabled>
+            <option value="hidden" selected>Hidden</option>
+          </optgroup>
+        </select>
+        <select name="colors[]" multiple>
+          <option value="red" selected>Red</option>
+          <option value="blue" selected disabled>Blue</option>
+          <optgroup label="Disabled group" disabled>
+            <option value="green" selected>Green</option>
+          </optgroup>
+          <optgroup label="Enabled group">
+            <option value="yellow" selected>Yellow</option>
+          </optgroup>
+        </select>
+      </form>
+    `;
+
+    const form = document.getElementById("testForm") as HTMLFormElement;
+    expect(extractPairs(form)).toEqual([{ key: "colors", value: ["red", "yellow"] }]);
+    expect(extractPairs(form, { getDisabled: true })).toEqual([
+      { key: "single", value: "blocked" },
+      { key: "grouped", value: "hidden" },
+      { key: "colors", value: ["red", "blue", "green", "yellow"] }
+    ]);
+  });
+
   it("extracts nested form controls inside arbitrary container markup", () => {
     document.body.innerHTML = `
       <form id="testForm">
