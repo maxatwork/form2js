@@ -194,7 +194,7 @@ function getSelectedOptionValue(selectNode: HTMLSelectElement, getDisabled: bool
     }
   }
 
-  return result;
+  return result.length === 0 && selectNode.selectedIndex !== -1 ? null : result;
 }
 
 function getFieldValue(fieldNode: Node, getDisabled: boolean): unknown {

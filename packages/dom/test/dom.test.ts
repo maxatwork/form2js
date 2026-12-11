@@ -59,6 +59,29 @@ describe("extractPairs", () => {
     ]);
   });
 
+  it("omits a multiple select when all selected options are disabled", () => {
+    document.body.innerHTML = `
+      <form>
+        <select name="blocked[]" multiple>
+          <option value="red" selected disabled>Red</option>
+          <optgroup label="Disabled group" disabled>
+            <option value="blue" selected>Blue</option>
+          </optgroup>
+        </select>
+        <select name="untouched[]" multiple>
+          <option value="green">Green</option>
+        </select>
+      </form>
+    `;
+
+    const form = document.querySelector("form") as HTMLFormElement;
+    expect(extractPairs(form)).toEqual([{ key: "untouched", value: [] }]);
+    expect(extractPairs(form, { getDisabled: true })).toEqual([
+      { key: "blocked", value: ["red", "blue"] },
+      { key: "untouched", value: [] }
+    ]);
+  });
+
   it("extracts nested form controls inside arbitrary container markup", () => {
     document.body.innerHTML = `
       <form id="testForm">
