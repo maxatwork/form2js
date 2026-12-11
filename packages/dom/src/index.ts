@@ -179,13 +179,17 @@ function isDisabledOption(option: HTMLOptionElement): boolean {
   }
 
   for (let ancestor = option.parentElement; ancestor; ancestor = ancestor.parentElement) {
-    switch (ancestor.nodeName.toUpperCase()) {
-      case "OPTGROUP":
+    if (ancestor.namespaceURI !== "http://www.w3.org/1999/xhtml") {
+      continue;
+    }
+
+    switch (ancestor.localName) {
+      case "optgroup":
         return isNodeDisabled(ancestor);
-      case "SELECT":
-      case "HR":
-      case "DATALIST":
-      case "OPTION":
+      case "select":
+      case "hr":
+      case "datalist":
+      case "option":
         return false;
     }
   }

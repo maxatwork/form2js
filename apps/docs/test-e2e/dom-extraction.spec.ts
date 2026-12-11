@@ -25,16 +25,29 @@ test("DOM extraction omits wrapped options in disabled optgroups", async ({ page
   const result = await page.evaluate(() => {
     const form = document.forms[0];
     const { formToObject: extract } = window as typeof window & { formToObject: typeof formToObject };
-    return {
+    const readSelection = () => ({
       native: Object.fromEntries(new FormData(form)),
       extracted: extract(form),
       includeDisabled: extract(form, { getDisabled: true })
-    };
+    });
+
+    const withHtmlWrapper = readSelection();
+    const option = form.querySelector('select[name="blocked"] optgroup > div > option');
+    if (!option) {
+      throw new Error("Missing wrapped option");
+    }
+
+    const foreignGroup = document.createElementNS("http://www.w3.org/2000/svg", "optgroup");
+    option.replaceWith(foreignGroup);
+    foreignGroup.append(option);
+    return { withHtmlWrapper, withForeignWrapper: readSelection() };
   });
 
-  expect(result).toEqual({
+  const expected = {
     native: { allowed: "visible" },
     extracted: { allowed: "visible" },
     includeDisabled: { blocked: "hidden", allowed: "visible" }
-  });
+  };
+  expect(result.withHtmlWrapper).toEqual(expected);
+  expect(result.withForeignWrapper).toEqual(expected);
 });
