@@ -17,6 +17,8 @@ test("DOM extraction omits wrapped options in disabled optgroups", async ({ page
       </select>
     </form>
   `);
+  await expect(page.locator('select[name="blocked"] optgroup > div > option')).toHaveCount(1);
+
   const bundle = new URL("../../../packages/dom/dist/standalone.global.js", import.meta.url);
   await page.addScriptTag({ path: fileURLToPath(bundle) });
 
