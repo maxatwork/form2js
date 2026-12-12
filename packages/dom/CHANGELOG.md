@@ -1,5 +1,13 @@
 # @form2js/dom
 
+## 3.4.4
+
+### Patch Changes
+
+- 04771f6: Visit nodes only once when an extracted form has no successful controls.
+- 4bed23a: Omit disabled select options by default, including those in disabled option groups, while preserving the getDisabled opt-in.
+- @form2js/core@3.4.4
+
 ## 3.4.3
 
 ### Patch Changes

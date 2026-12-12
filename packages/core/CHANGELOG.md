@@ -1,5 +1,9 @@
 # @form2js/core
 
+## 3.4.4
+
+No changes in this release.
+
 ## 3.4.3
 
 ### Patch Changes
