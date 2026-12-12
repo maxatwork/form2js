@@ -1,5 +1,13 @@
 # @form2js/jquery
 
+## 3.4.4
+
+### Patch Changes
+
+- Updated dependencies [04771f6]
+- Updated dependencies [4bed23a]
+  - @form2js/dom@3.4.4
+
 ## 3.4.3
 
 ### Patch Changes
