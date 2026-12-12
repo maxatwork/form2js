@@ -1,5 +1,11 @@
 # @form2js/form-data
 
+## 3.4.4
+
+### Patch Changes
+
+- @form2js/core@3.4.4
+
 ## 3.4.3
 
 ### Patch Changes
