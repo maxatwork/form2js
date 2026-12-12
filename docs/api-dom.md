@@ -125,6 +125,7 @@ const result = formToObject(document.getElementById("profileForm"), {
   - checked controls emit their string `value`
   - unchecked controls are omitted
   - omitted indexed controls do not reserve compacted array slots, so preserve row identity with another submitted field when it matters
+- Selected options marked disabled, including options in a disabled `optgroup`, are ignored unless `getDisabled` is enabled.
 - Button-like inputs (`button`, `reset`, `submit`, `image`) are excluded from extraction.
 - You can merge multiple roots (`NodeList`, arrays, `HTMLCollection`) into one object.
 - If the callback returns `SKIP_NODE`, that node is excluded from extraction entirely.

@@ -89,6 +89,8 @@ const result = formToObject(document.getElementById("profileForm"));
 // => { person: { name: { first: "Esme", last: "Weatherwax" }, tags: ["witch"] } }
 ```
 
+When upgrading, selected options disabled directly or by their option group are omitted by default. To include them, pass `{ getDisabled: true }` to `formToObject` or `extractPairs`. With the standalone `form2js` wrapper, pass `true` as the sixth argument. The opt-in also includes disabled controls that normally supply values.
+
 Standalone:
 
 ```html

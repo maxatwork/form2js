@@ -173,22 +173,47 @@ function getFieldName(node: Node, useIdIfEmptyName: boolean): string {
   return "";
 }
 
-function getSelectedOptionValue(selectNode: HTMLSelectElement): string | string[] {
+function isDisabledOption(option: HTMLOptionElement): boolean {
+  if (option.disabled) {
+    return true;
+  }
+
+  for (let ancestor = option.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor.namespaceURI !== "http://www.w3.org/1999/xhtml") {
+      continue;
+    }
+
+    switch (ancestor.localName) {
+      case "optgroup":
+        return isNodeDisabled(ancestor);
+      case "select":
+      case "hr":
+      case "datalist":
+      case "option":
+        return false;
+    }
+  }
+
+  return false;
+}
+
+function getSelectedOptionValue(selectNode: HTMLSelectElement, getDisabled: boolean): string | string[] | null {
   if (!selectNode.multiple) {
-    return selectNode.value;
+    const option = selectNode.options[selectNode.selectedIndex];
+    return !getDisabled && option && isDisabledOption(option) ? null : selectNode.value;
   }
 
   const result: string[] = [];
-  const options = selectNode.getElementsByTagName("option");
+  const options = selectNode.options;
 
   for (let index = 0; index < options.length; index += 1) {
     const option = options[index];
-    if (option?.selected) {
+    if (option?.selected && (getDisabled || !isDisabledOption(option))) {
       result.push(option.value);
     }
   }
 
-  return result;
+  return result.length === 0 && selectNode.selectedIndex !== -1 ? null : result;
 }
 
 function getFieldValue(fieldNode: Node, getDisabled: boolean): unknown {
@@ -230,7 +255,7 @@ function getFieldValue(fieldNode: Node, getDisabled: boolean): unknown {
       return null;
     }
 
-    return getSelectedOptionValue(fieldNode);
+    return getSelectedOptionValue(fieldNode, getDisabled);
   }
 
   return null;
@@ -281,6 +306,10 @@ function extractNodeValues(node: Node, options: ExtractOptions): Entry[] | typeo
 
   if (fieldName !== "" && isSelectNode(node)) {
     const fieldValue = getFieldValue(node, options.getDisabled ?? false);
+    if (fieldValue === null) {
+      return [];
+    }
+
     return [{ key: fieldName.replace(/\[\]$/, ""), value: fieldValue }];
   }
 
