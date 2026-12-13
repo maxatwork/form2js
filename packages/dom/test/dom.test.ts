@@ -339,6 +339,28 @@ describe("formToObject", () => {
     });
   });
 
+  it("skips fallback controls inside a datalist", () => {
+    document.body.innerHTML = `
+      <form id="testForm">
+        <input name="browser" list="browsers" value="Firefox" />
+        <datalist id="browsers">
+          <label>
+            or select one from the list:
+            <select name="browser">
+              <option value="Chrome" selected>Chrome</option>
+              <option value="Firefox">Firefox</option>
+            </select>
+          </label>
+        </datalist>
+      </form>
+    `;
+
+    const form = document.getElementById("testForm") as HTMLFormElement;
+
+    expect(extractPairs(form)).toEqual([{ key: "browser", value: "Firefox" }]);
+    expect(formToObject(form, { getDisabled: true })).toEqual({ browser: "Firefox" });
+  });
+
   it("skips button-like input fields even when skipEmpty is false", () => {
     document.body.innerHTML = `
       <form id="testForm">
