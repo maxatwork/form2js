@@ -111,6 +111,18 @@ function isEffectivelyDisabledControl(node: Node): boolean {
   return isDisabledByAncestorFieldset(node);
 }
 
+// Controls inside a <datalist> are fallback content for browsers without datalist
+// support, and the HTML standard leaves them out of the submitted entry list.
+function hasDatalistAncestor(node: Element): boolean {
+  for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (nodeNameIs(ancestor, "DATALIST")) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function isButtonLikeInputType(inputType: string): boolean {
   return /^(button|reset|submit|image)$/i.test(inputType);
 }
@@ -278,6 +290,10 @@ function getSubFormValues(rootNode: Node, options: ExtractOptions): Entry[] {
 
 function extractNodeValues(node: Node, options: ExtractOptions): Entry[] | typeof SKIP_NODE {
   if (isEffectivelyDisabledControl(node) && !options.getDisabled) {
+    return [];
+  }
+
+  if (isFormControlNode(node) && hasDatalistAncestor(node)) {
     return [];
   }
 
