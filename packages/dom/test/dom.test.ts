@@ -351,6 +351,8 @@ describe("formToObject", () => {
               <option value="Firefox">Firefox</option>
             </select>
           </label>
+          <input name="browser" value="Edge" />
+          <textarea name="browser">Safari</textarea>
         </datalist>
       </form>
     `;
