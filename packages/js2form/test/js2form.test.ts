@@ -510,4 +510,23 @@ describe("low-level helpers", () => {
     const fields = mapFieldsByName("testForm", { shouldClean: false });
     expect(Object.keys(fields)).toContain("filters[[[[value");
   });
+
+  it("populates fields nested inside named non-field containers", () => {
+    document.body.innerHTML = `
+      <form id="testForm">
+        <fieldset name="address">
+          <input name="street" />
+        </fieldset>
+        <div id="wrapper"><input name="city" /></div>
+      </form>
+    `;
+
+    objectToForm("testForm", { street: "Main St", city: "Paris" }, { useIdIfEmptyName: true });
+
+    expect(document.querySelector<HTMLInputElement>("[name=street]")?.value).toBe("Main St");
+    expect(document.querySelector<HTMLInputElement>("[name=city]")?.value).toBe("Paris");
+    expect(Object.keys(mapFieldsByName("testForm", { shouldClean: false, useIdIfEmptyName: true }))).toEqual(
+      expect.arrayContaining(["street", "city"])
+    );
+  });
 });
