@@ -275,7 +275,7 @@ function getFields(
       }
     }
 
-    if (name === "") {
+    if (name === "" || !isSupportedField(currentNode)) {
       const subFields = getFields(currentNode, useIdIfEmptyName, delimiter, arrayIndexes, shouldClean);
       for (const [subFieldName, subFieldValue] of Object.entries(subFields)) {
         mergeField(result, subFieldName, subFieldValue);
